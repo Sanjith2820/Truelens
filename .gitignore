@@ -1,0 +1,57 @@
+# Model file (too large)
+ai_detector_model.h5
+
+# Dataset folder (too large)
+dataset/
+
+# Uploaded files folder
+uploads/
+
+# Python cache files
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+
+# VS Code settings
+.vscode/
+
+# Environment files
+.env
+venv/
+env/
+
+# Training results
+training_results.png
+
+# Windows files
+Thumbs.db
+desktop.ini# Model file (too large)
+ai_detector_model.h5
+
+# Dataset folder (too large)
+dataset/
+
+# Uploaded files folder
+uploads/
+
+# Python cache files
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+
+# VS Code settings
+.vscode/
+
+# Environment files
+.env
+venv/
+env/
+
+# Training results
+training_results.png
+
+# Windows files
+Thumbs.db
+desktop.ini

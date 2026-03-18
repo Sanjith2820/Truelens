@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Image & Video Detector</title>
+
+    <!-- ================================
+         SECTION 1: STYLING (CSS)
+         Makes the page look beautiful
+    ================================ -->
+    <style>
+
+        /* Reset default browser styles */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        /* Page background - dark gradient */
+        body {
+            font-family: 'Segoe UI', sans-serif;
+            background: linear-gradient(135deg, #1a1a2e, #16213e);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+        }
+
+        /* Main card container */
+        .container {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 20px;
+            padding: 40px;
+            width: 90%;
+            max-width: 600px;
+            text-align: center;
+            backdrop-filter: blur(10px);
+        }
+
+        /* Title styling */
+        h1 {
+            font-size: 2rem;
+            margin-bottom: 10px;
+            color: #00d4ff;
+        }
+
+        /* Subtitle */
+        .subtitle {
+            color: #aaaaaa;
+            margin-bottom: 30px;
+            font-size: 0.95rem;
+        }
+
+        /* Upload box */
+        .upload-area {
+            border: 2px dashed #00d4ff;
+            border-radius: 15px;
+            padding: 40px 20px;
+            cursor: pointer;
+            margin-bottom: 20px;
+            transition: all 0.3s ease;
+        }
+
+        /* Upload box hover effect */
+        .upload-area:hover {
+            background: rgba(0, 212, 255, 0.08);
+            transform: scale(1.01);
+        }
+
+        /* Hide the actual file input */
+        input[type="file"] {
+            display: none;
+        }
+
+        /* Analyze button */
+        .btn {
+            background: linear-gradient(135deg, #00d4ff, #0084ff);
+            border: none;
+            padding: 14px 45px;
+            border-radius: 25px;
+            color: white;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: opacity 0.3s;
+            font-weight: bold;
+        }
+
+        .btn:hover {
+            opacity: 0.85;
+        }
+
+        /* Image preview */
+        #preview {
+            max-width: 100%;
+            max-height: 200px;
+            border-radius: 12px;
+            margin-bottom: 15px;
+            display: none;
+            border: 2px solid rgba(255,255,255,0.2);
+        }
+
+        /* Loading message */
+        .loading {
+            display: none;
+            color: #00d4ff;
+            font-size: 1rem;
+            margin-top: 20px;
+            animation: pulse 1.5s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.4; }
+        }
+
+        /* Result box */
+        #result {
+            margin-top: 30px;
+            padding: 25px;
+            border-radius: 15px;
+            display: none;
+        }
+
+        /* Green box for Real */
+        .real {
+            background: rgba(0, 255, 100, 0.12);
+            border: 1px solid #00ff64;
+        }
+
+        /* Red box for AI Generated */
+        .ai {
+            background: rgba(255, 50, 50, 0.12);
+            border: 1px solid #ff3232;
+        }
+
+        /* Big verdict text */
+        .verdict {
+            font-size: 1.9rem;
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+
+        /* Confidence score */
+        .confidence {
+            font-size: 1rem;
+            color: #cccccc;
+            margin-bottom: 8px;
+        }
+
+        /* Video frame stats */
+        .video-stats {
+            font-size: 0.85rem;
+            color: #aaaaaa;
+            margin-top: 10px;
+            line-height: 1.8;
+        }
+
+        /* File name display */
+        .filename {
+            font-size: 0.85rem;
+            color: #888;
+            margin-top: 8px;
+        }
+
+    </style>
+</head>
+
+<body>
+    <!-- ================================
+         SECTION 2: HTML STRUCTURE
+         What the user sees
+    ================================ -->
+
+    <div class="container">
+
+        <!-- Title -->
+        <h1>🔍 AI Detector</h1>
+        <p class="subtitle">
+            Upload an image or short video to check if it's
+            AI-Generated or Real
+        </p>
+
+        <!-- Upload Area (clicking opens file picker) -->
+        <div class="upload-area"
+             onclick="document.getElementById('fileInput').click()">
+            <p style="font-size: 2rem;">📁</p>
+            <p style="font-size: 1rem; margin-top: 10px;">
+                Click here to Upload
+            </p>
+            <p style="color: #aaa; font-size: 0.82rem; margin-top: 8px;">
+                Supported: JPG, PNG, WEBP, MP4, AVI, MOV
+                (Max size: 50MB)
+            </p>
+        </div>
+
+        <!-- Hidden file input -->
+        <input type="file"
+               id="fileInput"
+               accept="image/*,video/*"
+               onchange="handleFile(event)">
+
+        <!-- File name display -->
+        <p class="filename" id="fileName"></p>
+
+        <!-- Image preview (only shows for images) -->
+        <img id="preview" alt="Image Preview">
+
+        <br>
+
+        <!-- Analyze Button -->
+        <button class="btn" onclick="detectFile()">
+            🚀 Analyze Now
+        </button>
+
+        <!-- Loading message -->
+        <p class="loading" id="loading">
+            ⏳ Analyzing... Please wait
+        </p>
+
+        <!-- Result Box -->
+        <div id="result">
+            <div class="verdict" id="verdict"></div>
+            <div class="confidence" id="confidence"></div>
+            <div class="video-stats" id="videoStats"></div>
+        </div>
+
+    </div>
+
+    <!-- ================================
+         SECTION 3: JAVASCRIPT
+         Makes the page interactive
+    ================================ -->
+    <script>
+
+        // Store the selected file
+        let selectedFile = null;
+
+        // --------------------------------
+        // FUNCTION 1: Handle file selection
+        // --------------------------------
+        function handleFile(event) {
+            selectedFile = event.target.files[0];
+
+            if (!selectedFile) return;
+
+            // Show file name
+            document.getElementById('fileName').textContent =
+                "Selected: " + selectedFile.name;
+
+            // Show image preview if it's an image
+            const preview = document.getElementById('preview');
+            if (selectedFile.type.startsWith('image/')) {
+                preview.src = URL.createObjectURL(selectedFile);
+                preview.style.display = 'block';
+            } else {
+                // Hide preview for videos
+                preview.style.display = 'none';
+            }
+
+            // Hide previous results
+            document.getElementById('result').style.display = 'none';
+            document.getElementById('videoStats').innerHTML = '';
+        }
+
+        // --------------------------------
+        // FUNCTION 2: Send file to server
+        // --------------------------------
+        async function detectFile() {
+
+            // Check if file is selected
+            if (!selectedFile) {
+                alert('⚠️ Please upload a file first!');
+                return;
+            }
+
+            // Show loading, hide result
+            document.getElementById('loading').style.display = 'block';
+            document.getElementById('result').style.display = 'none';
+
+            // Prepare file for sending
+            const formData = new FormData();
+            formData.append('file', selectedFile);
+
+            try {
+                // Send file to /detect route in app.py
+                const response = await fetch('/detect', {
+                    method: 'POST',
+                    body: formData
+                });
+
+                // Get result from server
+                const data = await response.json();
+
+                // Hide loading
+                document.getElementById('loading').style.display = 'none';
+
+                // Show result box
+                const resultDiv = document.getElementById('result');
+                resultDiv.style.display = 'block';
+
+                // Color the box: green for Real, red for AI
+                resultDiv.className =
+                    data.verdict === 'Real' ? 'real' : 'ai';
+
+                // Set emoji based on result
+                const emoji = data.verdict === 'Real' ? '✅' : '🤖';
+
+                // Show verdict
+                document.getElementById('verdict').textContent =
+                    emoji + ' ' + data.verdict;
+
+                // Show confidence
+                document.getElementById('confidence').textContent =
+                    'Confidence Score: ' + data.confidence + '%';
+
+                // If video, show extra frame stats
+                if (data.type === 'video') {
+                    document.getElementById('videoStats').innerHTML =
+                        `📊 Frames Analyzed: <b>${data.total_frames_analyzed}</b><br>
+                         🤖 AI Frames: <b>${data.ai_frames}</b><br>
+                         ✅ Real Frames: <b>${data.real_frames}</b>`;
+                }
+
+            } catch (error) {
+                // Handle errors
+                document.getElementById('loading').style.display = 'none';
+                alert('❌ Error analyzing file. Please try again.');
+                console.error(error);
+            }
+        }
+
+    </script>
+
+</body>
+</html>
